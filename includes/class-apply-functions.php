@@ -214,6 +214,19 @@ class Directorist_Listing_Tools_Apply_Functions {
 					)
 				),
 			),
+			'directorist_frontend_listing_approval_guard' => array(
+				'label'       => __( 'Frontend listing approval guard', 'directorist-listing-tools' ),
+				'description' => __( 'Keeps frontend-created Directorist listings pending when the directory builder New listing status requires admin approval.', 'directorist-listing-tools' ),
+				'why'         => implode(
+					'',
+					array(
+						'<p><strong>' . esc_html__( 'Why this exists:', 'directorist-listing-tools' ) . '</strong> ' . esc_html__( 'On some migrated sites a frontend Directorist submission can become published even though Directory Builder has New listing set to Pending.', 'directorist-listing-tools' ) . '</p>',
+						'<p>' . esc_html__( 'That makes the listing visible before an admin approves it. The issue can happen when another submission, preview, or pricing-plan hook changes the post status after Directorist reads the builder setting.', 'directorist-listing-tools' ) . '</p>',
+						'<p><strong>' . esc_html__( 'What this fix does:', 'directorist-listing-tools' ) . '</strong> ' . esc_html__( 'During frontend listing submit and preview-finish requests, it forces a new listing back to pending only when the directory builder New listing status is pending.', 'directorist-listing-tools' ) . '</p>',
+						'<p><strong>' . esc_html__( 'What it should not affect:', 'directorist-listing-tools' ) . '</strong> ' . esc_html__( 'It does not run on normal listing archive queries, search pages, single listing pages, or backend admin publishing. It only hooks into listing save/status transitions during the submission request.', 'directorist-listing-tools' ) . '</p>',
+					)
+				),
+			),
 		);
 	}
 
@@ -263,6 +276,7 @@ class Directorist_Listing_Tools_Apply_Functions {
 			'header_signin_modal_fallback',
 			'directorist_ads_search_result_after_filter_ajax_fix',
 			'directorist_preview_image_no_crop',
+			'directorist_frontend_listing_approval_guard',
 		);
 	}
 
@@ -344,6 +358,7 @@ class Directorist_Listing_Tools_Apply_Functions {
 			'header_signin_modal_fallback'     => false,
 			'directorist_ads_search_result_after_filter_ajax_fix' => false,
 			'directorist_preview_image_no_crop' => false,
+			'directorist_frontend_listing_approval_guard' => false,
 		);
 	}
 
@@ -530,6 +545,9 @@ class Directorist_Listing_Tools_Apply_Functions {
 		}
 		if ( ! empty( $opts['directorist_preview_image_no_crop'] ) ) {
 			require_once $compat_dir . 'directorist-preview-image-no-crop.php';
+		}
+		if ( ! empty( $opts['directorist_frontend_listing_approval_guard'] ) ) {
+			require_once $compat_dir . 'directorist-frontend-listing-approval-guard.php';
 		}
 	}
 

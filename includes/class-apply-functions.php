@@ -147,6 +147,10 @@ class Directorist_Listing_Tools_Apply_Functions {
 				'label'       => __( 'Builder title toggle save fix', 'directorist-listing-tools' ),
 				'description' => __( 'Fixes listing header toggles not saving in directory builder.', 'directorist-listing-tools' ),
 			),
+			'directorist_list_view_custom_field_key_fix' => array(
+				'label'       => __( 'List View custom field save fix', 'directorist-listing-tools' ),
+				'description' => __( 'Preserves multiple custom fields of the same type in Directory Builder All Listing Layout List View.', 'directorist-listing-tools' ),
+			),
 			'directorist_auto_approve_author' => array(
 				'label'       => __( 'Auto-approve author registration', 'directorist-listing-tools' ),
 				'description' => __( 'Automatically approves author accounts on registration — removes the pending approve/deny step from the admin user list.', 'directorist-listing-tools' ),
@@ -351,6 +355,7 @@ class Directorist_Listing_Tools_Apply_Functions {
 			'directorist_keyword_search_fix'   => false,
 			'directorist_zip_prefix_search_fix' => false,
 			'fix_builder_title_toggle_save'    => false,
+			'directorist_list_view_custom_field_key_fix' => false,
 			'directorist_auto_approve_author'  => false,
 			'pricing_type_tabs_open_add_listing_page' => false,
 			'directorist_pricing_plans_dashboard_views_fix' => false,
@@ -524,6 +529,9 @@ class Directorist_Listing_Tools_Apply_Functions {
 		}
 		if ( ! empty( $opts['fix_builder_title_toggle_save'] ) ) {
 			require_once $compat_dir . 'fix-builder-title-toggle-save.php';
+		}
+		if ( ! empty( $opts['directorist_list_view_custom_field_key_fix'] ) ) {
+			require_once $compat_dir . 'directorist-list-view-custom-field-key-fix.php';
 		}
 		if ( ! empty( $opts['directorist_auto_approve_author'] ) ) {
 			require_once $compat_dir . 'directorist-auto-approve-author.php';

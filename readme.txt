@@ -4,7 +4,7 @@ Tags: directorist, listings, bulk, management, admin
 Requires at least: 5.0
 Tested up to: 6.4
 Requires PHP: 7.4
-Stable tag: 2.2.18
+Stable tag: 2.2.20
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,9 @@ No, bulk deletions are permanent. Please be careful when using the bulk delete f
 
 == Changelog ==
 
+= 2.2.20 =
+* Added an optional Directory Builder List View custom field persistence fix for Directorist layouts.
+
 = 2.2.18 =
 * Added an admin-only Migration Repairs tool for malformed migrated Directorist choice-field options, search-form references, and scalar card layout items.
 
@@ -84,6 +87,9 @@ No, bulk deletions are permanent. Please be careful when using the bulk delete f
 * Listing type manager
 
 == Upgrade Notice ==
+
+= 2.2.20 =
+Adds an optional List View custom field save fix for Directorist All Listing Layout builder persistence.
 
 = 2.2.18 =
 Adds Migration Repairs for migrated Directorist metadata that can break listing archives or homepage listing shortcodes.

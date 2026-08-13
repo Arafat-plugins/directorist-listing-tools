@@ -550,6 +550,7 @@
    Toggle Switch — Modern iOS-like style
    ============================================================ */
 .dlt-ds-toggle {
+	position: relative;
 	display: inline-flex;
 	align-items: center;
 	cursor: pointer;

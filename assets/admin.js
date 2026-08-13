@@ -724,8 +724,16 @@
 				'<button type="button" class="notice-dismiss">' +
 				'<span class="screen-reader-text">Dismiss</span></button>' +
 				'</div>';
-			$( '#dlt-ds-global-message' ).html( html ).show();
-			$( 'html, body' ).animate( { scrollTop: 0 }, 250 );
+			var $bar = $( '#dlt-ds-global-message' );
+			$bar.html( html ).show();
+
+			// Toggles already show inline on/off feedback right where you click,
+			// so only pull the page up when the message bar isn't visible at all.
+			var rect = $bar[ 0 ].getBoundingClientRect();
+			var inView = rect.top >= 0 && rect.bottom <= window.innerHeight;
+			if ( ! inView ) {
+				$( 'html, body' ).animate( { scrollTop: Math.max( 0, $bar.offset().top - 20 ) }, 250 );
+			}
 
 			if ( type === 'success' ) {
 				setTimeout( function () {

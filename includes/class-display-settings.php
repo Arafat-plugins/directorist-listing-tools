@@ -402,26 +402,43 @@ class Directorist_Listing_Tools_Display_Settings {
 		$settings[ $role_slug ][ $cap_key ] = (bool) $value;
 		update_option( 'dlt_role_settings', $settings );
 
-		// Ensure capabilities are applied immediately.
+		// Grant enabled capabilities immediately. Disabled settings are not removed
+		// from roles because another plugin or WordPress core may depend on them.
+		if ( $value && ! $role_obj->has_cap( $cap_key ) ) {
+			$role_obj->add_cap( $cap_key );
+		}
+
 		if ( function_exists( 'dlt_apply_role_settings' ) ) {
 			dlt_apply_role_settings();
 		}
 
-		$meta   = $schema[ $cap_key ];
-		$status = $value ? __( 'Enabled', 'directorist-listing-tools' ) : __( 'Disabled', 'directorist-listing-tools' );
+		$effective_value = $role_obj->has_cap( $cap_key );
+		$meta            = $schema[ $cap_key ];
+		$status          = $effective_value ? __( 'Enabled', 'directorist-listing-tools' ) : __( 'Disabled', 'directorist-listing-tools' );
+		$message         = sprintf(
+			/* translators: 1: role name, 2: capability label, 3: enabled/disabled */
+			__( 'For role "%1$s", capability "%2$s" is now %3$s.', 'directorist-listing-tools' ),
+			$role_slug,
+			$meta['label'],
+			$status
+		);
+
+		if ( ! $value && $effective_value ) {
+			$message = sprintf(
+				/* translators: 1: role name, 2: capability label */
+				__( 'For role "%1$s", automatic granting for "%2$s" has been disabled, but the existing role capability was left enabled for safety.', 'directorist-listing-tools' ),
+				$role_slug,
+				$meta['label']
+			);
+		}
 
 		wp_send_json_success(
 			array(
-				'message'    => sprintf(
-					/* translators: 1: role name, 2: capability label, 3: enabled/disabled */
-					__( 'For role "%1$s", capability "%2$s" has been %3$s.', 'directorist-listing-tools' ),
-					$role_slug,
-					$meta['label'],
-					$status
-				),
-				'role'       => $role_slug,
-				'capability' => $cap_key,
-				'value'      => (bool) $value,
+				'message'         => $message,
+				'role'            => $role_slug,
+				'capability'      => $cap_key,
+				'value'           => (bool) $value,
+				'effective_value' => (bool) $effective_value,
 			)
 		);
 	}
@@ -1320,7 +1337,7 @@ class Directorist_Listing_Tools_Display_Settings {
 			<?php /* ── User Roles Tab Panel ────────────────────────────────── */ ?>
 			<div class="dlt-ds-tab-panel" id="dlt-tab-user_roles" style="display:none;">
 				<p class="dlt-ds-panel-intro">
-					<?php esc_html_e( 'Control which WordPress roles can upload listing media and access the Directorist Listing Tools admin pages. Administrators always have full access and cannot be restricted here.', 'directorist-listing-tools' ); ?>
+					<?php esc_html_e( 'Grant or repair selected WordPress role capabilities used by Directorist listing flows. Administrators always have full access and cannot be restricted here. Existing capabilities are not removed for safety.', 'directorist-listing-tools' ); ?>
 				</p>
 
 				<?php if ( empty( $role_schema ) || empty( $all_roles ) ) : ?>

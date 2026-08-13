@@ -35,6 +35,10 @@ function dlt_current_user_can() {
  */
 function dlt_get_role_capabilities_schema() {
 	return array(
+		'read'                    => array(
+			'label'       => __( 'Can access account and listing preview', 'directorist-listing-tools' ),
+			'description' => __( 'Restore the core WordPress read capability when a role can submit listings but cannot view the post-submit preview page.', 'directorist-listing-tools' ),
+		),
 		'upload_files'            => array(
 			'label'       => __( 'Can upload media for listings', 'directorist-listing-tools' ),
 			'description' => __( 'Allow this role to upload images and files when creating or editing listings on the front end.', 'directorist-listing-tools' ),

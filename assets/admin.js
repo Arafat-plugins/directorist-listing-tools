@@ -1355,7 +1355,13 @@
 					$input.prop( 'disabled', false );
 
 					if ( response.success ) {
-						if ( newValue ) {
+						var effectiveValue = ( response.data && typeof response.data.effective_value !== 'undefined' )
+							? ( response.data.effective_value ? 1 : 0 )
+							: newValue;
+
+						$input.prop( 'checked', !! effectiveValue );
+
+						if ( effectiveValue ) {
 							$badge.text( 'On' ).removeClass( 'dlt-ds-badge-off' ).addClass( 'dlt-ds-badge-on' );
 						} else {
 							$badge.text( 'Off' ).removeClass( 'dlt-ds-badge-on' ).addClass( 'dlt-ds-badge-off' );

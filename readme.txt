@@ -4,7 +4,7 @@ Tags: directorist, listings, bulk, management, admin
 Requires at least: 5.0
 Tested up to: 6.4
 Requires PHP: 7.4
-Stable tag: 2.2.24
+Stable tag: 2.2.25
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,6 +24,7 @@ Directorist Listing Tools provides powerful bulk management features for Directo
 * **Builder Preset Reload**: Restore known missing Directorist preset fields without touching published listings
 * **Pricing Plans Tags Save Fix**: Normalizes malformed Directorist Tags field keys so plan settings save correctly
 * **Directorist Admin Assets Fix**: Protects Directorist Settings and Directory Builder admin screens from admin asset optimization/static-file blocking conflicts
+* **User Role Capability Repair**: Restore core role capabilities such as `read` from the User Roles tab when listing preview/submission flows break for low-privilege users
 
 == Installation ==
 
@@ -58,6 +59,10 @@ No, bulk deletions are permanent. Please be careful when using the bulk delete f
 3. Listing Type Manager
 
 == Changelog ==
+
+= 2.2.25 =
+* Added the core WordPress `read` capability to the User Roles repair tools so subscriber listing preview/submission issues can be fixed from wp-admin.
+* Updated User Roles AJAX responses to reflect the effective capability state while preserving the existing add-only safety policy.
 
 = 2.2.24 =
 * Fixed the Directorist Settings page blank spacer caused by an empty viewport-height wrapper before the rendered settings app.

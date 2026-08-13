@@ -1,9 +1,9 @@
 <?php
 /**
- * Fix Directorist All Listing Layout List View custom-field persistence.
+ * Fix Directorist All Listing Layout custom-field persistence.
  *
  * Directorist dynamically clones card-builder custom fields in the browser.
- * List View later validates/saves against the raw widget map, so cloned
+ * Card views later validate/save against the raw widget map, so cloned
  * fields such as text_2/date_2/radio_2 can disappear after saving.
  *
  * @package DirectoristListingTools
@@ -27,40 +27,42 @@ function dlt_lvcf_patch_builder_data( $data ) {
 		return $data;
 	}
 
-	if ( empty( $data['fields']['listings_card_list_view']['card_templates'] ) || ! is_array( $data['fields']['listings_card_list_view']['card_templates'] ) ) {
-		return $data;
-	}
-
 	$field_index = dlt_lvcf_build_field_index( $data['fields']['submission_form_fields']['value']['fields'] );
 	if ( empty( $field_index['fields'] ) ) {
 		return $data;
 	}
 
-	foreach ( $data['fields']['listings_card_list_view']['card_templates'] as &$template ) {
-		if ( empty( $template['widgets'] ) || ! is_array( $template['widgets'] ) ) {
+	foreach ( dlt_lvcf_card_field_keys() as $card_field_key ) {
+		if ( empty( $data['fields'][ $card_field_key ]['card_templates'] ) || ! is_array( $data['fields'][ $card_field_key ]['card_templates'] ) ) {
 			continue;
 		}
 
-		$template['widgets'] = dlt_lvcf_add_static_custom_widgets( $template['widgets'], $field_index );
+		foreach ( $data['fields'][ $card_field_key ]['card_templates'] as &$template ) {
+			if ( empty( $template['widgets'] ) || ! is_array( $template['widgets'] ) ) {
+				continue;
+			}
 
-		if ( ! empty( $template['layout'] ) && is_array( $template['layout'] ) ) {
-			$template['layout'] = dlt_lvcf_expand_layout_accepted_widgets( $template['layout'], $field_index );
+			$template['widgets'] = dlt_lvcf_add_static_custom_widgets( $template['widgets'], $field_index );
+
+			if ( ! empty( $template['layout'] ) && is_array( $template['layout'] ) ) {
+				$template['layout'] = dlt_lvcf_expand_layout_accepted_widgets( $template['layout'], $field_index );
+			}
 		}
-	}
-	unset( $template );
+		unset( $template );
 
-	if ( ! empty( $data['fields']['listings_card_list_view']['value'] ) && is_array( $data['fields']['listings_card_list_view']['value'] ) ) {
-		$data['fields']['listings_card_list_view']['value'] = dlt_lvcf_normalize_saved_card_value(
-			$data['fields']['listings_card_list_view']['value'],
-			$field_index
-		);
+		if ( ! empty( $data['fields'][ $card_field_key ]['value'] ) && is_array( $data['fields'][ $card_field_key ]['value'] ) ) {
+			$data['fields'][ $card_field_key ]['value'] = dlt_lvcf_normalize_saved_card_value(
+				$data['fields'][ $card_field_key ]['value'],
+				$field_index
+			);
+		}
 	}
 
 	return $data;
 }
 
 /**
- * Normalize submitted List View values before Directorist writes term meta.
+ * Normalize submitted card values before Directorist writes term meta.
  *
  * @param array $fields Submitted builder fields.
  * @return array
@@ -74,22 +76,36 @@ function dlt_lvcf_normalize_fields_before_update( $fields ) {
 		return $fields;
 	}
 
-	if ( empty( $fields['listings_card_list_view'] ) || ! is_array( $fields['listings_card_list_view'] ) ) {
-		return $fields;
-	}
-
 	$field_index = dlt_lvcf_build_field_index( $fields['submission_form_fields']['fields'] );
 	if ( empty( $field_index['fields'] ) ) {
 		return $fields;
 	}
 
-	$fields['listings_card_list_view'] = dlt_lvcf_normalize_saved_card_value( $fields['listings_card_list_view'], $field_index );
+	foreach ( dlt_lvcf_card_field_keys() as $card_field_key ) {
+		if ( empty( $fields[ $card_field_key ] ) || ! is_array( $fields[ $card_field_key ] ) ) {
+			continue;
+		}
+
+		$fields[ $card_field_key ] = dlt_lvcf_normalize_saved_card_value( $fields[ $card_field_key ], $field_index );
+	}
 
 	return $fields;
 }
 
 /**
- * Build indexes of submission fields that List View can render.
+ * Card-builder field keys that share the custom-field key collision.
+ *
+ * @return array
+ */
+function dlt_lvcf_card_field_keys() {
+	return array(
+		'listings_card_grid_view',
+		'listings_card_list_view',
+	);
+}
+
+/**
+ * Build indexes of submission fields that card views can render.
  *
  * @param array $submission_fields Submission form fields.
  * @return array
@@ -146,7 +162,7 @@ function dlt_lvcf_build_field_index( $submission_fields ) {
 }
 
 /**
- * Widget names that are safe to expose as List View selectable static fields.
+ * Widget names that are safe to expose as card selectable static fields.
  *
  * @return array
  */
@@ -165,15 +181,18 @@ function dlt_lvcf_supported_widget_names() {
 		'url',
 		'date',
 		'time',
+		'color',
+		'color_picker',
 		'select',
 		'checkbox',
 		'radio',
+		'file',
 		'button',
 	);
 }
 
 /**
- * Add real custom-field keys to the raw List View widget map.
+ * Add real custom-field keys to the raw card widget map.
  *
  * @param array $widgets Existing template widgets.
  * @param array $field_index Submission field index.
@@ -200,8 +219,10 @@ function dlt_lvcf_add_static_custom_widgets( $widgets, $field_index ) {
  * @return string
  */
 function dlt_lvcf_get_base_widget_key( $widgets, $widget_name ) {
-	if ( isset( $widgets[ $widget_name ] ) && is_array( $widgets[ $widget_name ] ) ) {
-		return $widget_name;
+	foreach ( dlt_lvcf_widget_type_aliases( $widget_name ) as $candidate ) {
+		if ( isset( $widgets[ $candidate ] ) && is_array( $widgets[ $candidate ] ) ) {
+			return $candidate;
+		}
 	}
 
 	return '';
@@ -262,7 +283,7 @@ function dlt_lvcf_build_static_widget( $base_widget, $item, $base_key ) {
 /**
  * Replace generic accepted widget types with the concrete field keys.
  *
- * @param array $layout List View layout.
+ * @param array $layout Card layout.
  * @param array $field_index Submission field index.
  * @return array
  */
@@ -297,10 +318,22 @@ function dlt_lvcf_expand_accepted_widgets( $accepted_widgets, $field_index ) {
 			continue;
 		}
 
-		if ( ! empty( $field_index['by_widget_name'][ $accepted_key ] ) ) {
-			foreach ( $field_index['by_widget_name'][ $accepted_key ] as $item ) {
+		$matched_items = array();
+		foreach ( dlt_lvcf_widget_type_aliases( $accepted_key ) as $lookup_key ) {
+			if ( empty( $field_index['by_widget_name'][ $lookup_key ] ) ) {
+				continue;
+			}
+
+			foreach ( $field_index['by_widget_name'][ $lookup_key ] as $item ) {
+				$matched_items[ $item['field_key'] ] = $item;
+			}
+		}
+
+		if ( ! empty( $matched_items ) ) {
+			foreach ( $matched_items as $item ) {
 				$expanded[] = $item['field_key'];
 			}
+
 			continue;
 		}
 
@@ -311,7 +344,7 @@ function dlt_lvcf_expand_accepted_widgets( $accepted_widgets, $field_index ) {
 }
 
 /**
- * Normalize saved List View card data.
+ * Normalize saved card data.
  *
  * @param array $value Saved card value.
  * @param array $field_index Submission field index.
@@ -364,7 +397,7 @@ function dlt_lvcf_normalize_saved_widget( $widget, $field_index ) {
 		if ( isset( $field_index['by_label'][ $label_key ] ) ) {
 			$current_widget_name = ! empty( $widget['widget_name'] ) ? sanitize_key( (string) $widget['widget_name'] ) : '';
 			foreach ( $field_index['by_label'][ $label_key ] as $candidate ) {
-				if ( '' === $current_widget_name || $candidate['widget_name'] === $current_widget_name ) {
+				if ( '' === $current_widget_name || in_array( $candidate['widget_name'], dlt_lvcf_widget_type_aliases( $current_widget_name ), true ) ) {
 					$item = $candidate;
 					break;
 				}
@@ -385,6 +418,22 @@ function dlt_lvcf_normalize_saved_widget( $widget, $field_index ) {
 	}
 
 	return $widget;
+}
+
+/**
+ * Return equivalent card-builder type keys for one widget type.
+ *
+ * @param string $widget_name Widget type.
+ * @return array
+ */
+function dlt_lvcf_widget_type_aliases( $widget_name ) {
+	$widget_name = sanitize_key( (string) $widget_name );
+
+	if ( in_array( $widget_name, array( 'color', 'color_picker' ), true ) ) {
+		return array( 'color_picker', 'color' );
+	}
+
+	return array( $widget_name );
 }
 
 /**

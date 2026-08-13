@@ -127,6 +127,18 @@ class Directorist_Listing_Tools_Apply_Functions {
 				'label'       => __( 'WP Rocket pagination fix', 'directorist-listing-tools' ),
 				'description' => __( 'Excludes Directorist JS from WP Rocket optimization.', 'directorist-listing-tools' ),
 			),
+			'directorist_admin_assets_fix'     => array(
+				'label'       => __( 'Directorist admin assets fix', 'directorist-listing-tools' ),
+				'description' => __( 'Restores blank Directorist Settings and broken Directory Builder screens when admin asset optimization or server rules block Directorist admin JS/CSS.', 'directorist-listing-tools' ),
+				'why'         => implode(
+					'',
+					array(
+						'<p><strong>' . esc_html__( 'Why this exists:', 'directorist-listing-tools' ) . '</strong> ' . esc_html__( 'Some sites load Directorist Settings and Directory Builder as JavaScript admin apps. If an optimization/security layer blocks or rewrites the Directorist admin build assets, WordPress can still output the settings payload while the visible app stays blank.', 'directorist-listing-tools' ) . '</p>',
+						'<p><strong>' . esc_html__( 'What this fix does:', 'directorist-listing-tools' ) . '</strong> ' . esc_html__( 'It runs only on the Directorist Settings and Directory Builder admin pages, removes the Asset CleanUp admin cache-manager UI from those pages, and serves the critical Directorist admin JS/CSS through authenticated WordPress URLs so blocked static plugin files cannot leave the app root empty.', 'directorist-listing-tools' ) . '</p>',
+						'<p><strong>' . esc_html__( 'What it should not affect:', 'directorist-listing-tools' ) . '</strong> ' . esc_html__( 'It does not change listings, directory data, frontend pages, payment flows, or Directorist settings. It only changes how selected Directorist admin assets are delivered on the affected admin screens.', 'directorist-listing-tools' ) . '</p>',
+					)
+				),
+			),
 			'directorist_category_filter_fix' => array(
 				'label'       => __( 'Category filter fix', 'directorist-listing-tools' ),
 				'description' => __( 'Shows all listings in a category regardless of directory type.', 'directorist-listing-tools' ),
@@ -148,8 +160,8 @@ class Directorist_Listing_Tools_Apply_Functions {
 				'description' => __( 'Fixes listing header toggles not saving in directory builder.', 'directorist-listing-tools' ),
 			),
 			'directorist_list_view_custom_field_key_fix' => array(
-				'label'       => __( 'List View custom field save fix', 'directorist-listing-tools' ),
-				'description' => __( 'Preserves multiple custom fields of the same type in Directory Builder All Listing Layout List View.', 'directorist-listing-tools' ),
+				'label'       => __( 'All Listing Layout custom field save fix', 'directorist-listing-tools' ),
+				'description' => __( 'Preserves multiple custom fields of the same type in Directory Builder All Listing Layout Grid and List views.', 'directorist-listing-tools' ),
 			),
 			'directorist_auto_approve_author' => array(
 				'label'       => __( 'Auto-approve author registration', 'directorist-listing-tools' ),
@@ -184,6 +196,18 @@ class Directorist_Listing_Tools_Apply_Functions {
 						'<p><strong>' . esc_html__( 'What this fix does:', 'directorist-listing-tools' ) . '</strong> ' . esc_html__( 'It normalizes the Tags field key at runtime when submission_form_fields term meta is read. Existing Pricing Plans code can then save form_fields[tag] and form_fields[hide_tag] normally.', 'directorist-listing-tools' ) . '</p>',
 						'<p><strong>' . esc_html__( 'What it should not affect:', 'directorist-listing-tools' ) . '</strong> ' . esc_html__( 'It does not edit listings, pricing plan posts, payments, orders, or taxonomy terms. It only normalizes the malformed Tags field definition while Directorist reads builder data.', 'directorist-listing-tools' ) . '</p>',
 						'<p><strong>' . esc_html__( 'Developer note:', 'directorist-listing-tools' ) . '</strong> ' . esc_html__( 'This is separate from the Pricing plans dashboard views fix. That feature scopes heavy dashboard/modal rendering for speed; this feature fixes the Tags field key used by Pricing Plans when saving plan allowances.', 'directorist-listing-tools' ) . '</p>',
+					)
+				),
+			),
+			'directorist_pricing_plan_admin_package_email' => array(
+				'label'       => __( 'Pricing plan admin package email', 'directorist-listing-tools' ),
+				'description' => __( 'Emails the Directorist admin recipients when a paid Pricing Plans package becomes active.', 'directorist-listing-tools' ),
+				'why'         => implode(
+					'',
+					array(
+						'<p><strong>' . esc_html__( 'Why this exists:', 'directorist-listing-tools' ) . '</strong> ' . esc_html__( 'Directorist Pricing Plans v4 sends the package activation email to the purchaser, but the v4 order/package flow does not trigger the older Directorist admin order email hooks.', 'directorist-listing-tools' ) . '</p>',
+						'<p>' . esc_html__( 'That means the customer can receive "your package is active" while the site owner does not receive a matching admin notification that a package was purchased.', 'directorist-listing-tools' ) . '</p>',
+						'<p><strong>' . esc_html__( 'What this fix does:', 'directorist-listing-tools' ) . '</strong> ' . esc_html__( 'It listens only to Directorist package activation/update events and sends one admin email per paid order/package activation. It does not poll orders or add frontend queries.', 'directorist-listing-tools' ) . '</p>',
 					)
 				),
 			),
@@ -277,6 +301,7 @@ class Directorist_Listing_Tools_Apply_Functions {
 			'pricing_type_tabs_open_add_listing_page',
 			'directorist_pricing_plans_dashboard_views_fix',
 			'directorist_pricing_plans_tag_field_key_fix',
+			'directorist_pricing_plan_admin_package_email',
 			'header_signin_modal_fallback',
 			'directorist_ads_search_result_after_filter_ajax_fix',
 			'directorist_preview_image_no_crop',
@@ -350,6 +375,7 @@ class Directorist_Listing_Tools_Apply_Functions {
 			'fix_directorist_bh_add_time_slot'  => false,
 			'hide_elementor_loading_state'      => false,
 			'conflict_wp_rocket_pagination'    => false,
+			'directorist_admin_assets_fix'      => false,
 			'directorist_category_filter_fix'  => false,
 			'directorist_all_categories_page_fix' => false,
 			'directorist_keyword_search_fix'   => false,
@@ -360,6 +386,7 @@ class Directorist_Listing_Tools_Apply_Functions {
 			'pricing_type_tabs_open_add_listing_page' => false,
 			'directorist_pricing_plans_dashboard_views_fix' => false,
 			'directorist_pricing_plans_tag_field_key_fix' => false,
+			'directorist_pricing_plan_admin_package_email' => false,
 			'header_signin_modal_fallback'     => false,
 			'directorist_ads_search_result_after_filter_ajax_fix' => false,
 			'directorist_preview_image_no_crop' => false,
@@ -515,6 +542,9 @@ class Directorist_Listing_Tools_Apply_Functions {
 		if ( ! empty( $opts['conflict_wp_rocket_pagination'] ) ) {
 			require_once $compat_dir . 'conflict-wp-rocket-pagination.php';
 		}
+		if ( ! empty( $opts['directorist_admin_assets_fix'] ) ) {
+			require_once $compat_dir . 'directorist-admin-assets-fix.php';
+		}
 		if ( ! empty( $opts['directorist_category_filter_fix'] ) ) {
 			require_once $compat_dir . 'directorist-category-filter-fix.php';
 		}
@@ -544,6 +574,10 @@ class Directorist_Listing_Tools_Apply_Functions {
 		}
 		if ( ! empty( $opts['directorist_pricing_plans_tag_field_key_fix'] ) ) {
 			require_once $compat_dir . 'directorist-pricing-plans-tag-field-key-fix.php';
+		}
+		if ( ! empty( $opts['directorist_pricing_plan_admin_package_email'] ) ) {
+			require_once $compat_dir . 'directorist-pricing-plan-admin-package-email.php';
+			dlt_af_bootstrap_directorist_pricing_plan_admin_package_email();
 		}
 		if ( ! empty( $opts['header_signin_modal_fallback'] ) ) {
 			require_once $compat_dir . 'header-signin-modal-fallback.php';

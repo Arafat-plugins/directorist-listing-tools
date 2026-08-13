@@ -4,7 +4,7 @@ Tags: directorist, listings, bulk, management, admin
 Requires at least: 5.0
 Tested up to: 6.4
 Requires PHP: 7.4
-Stable tag: 2.2.20
+Stable tag: 2.2.24
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,6 +23,7 @@ Directorist Listing Tools provides powerful bulk management features for Directo
 * **Migration Repairs**: Normalize migrated Directorist directory metadata that can break archive/search rendering
 * **Builder Preset Reload**: Restore known missing Directorist preset fields without touching published listings
 * **Pricing Plans Tags Save Fix**: Normalizes malformed Directorist Tags field keys so plan settings save correctly
+* **Directorist Admin Assets Fix**: Protects Directorist Settings and Directory Builder admin screens from admin asset optimization/static-file blocking conflicts
 
 == Installation ==
 
@@ -58,8 +59,20 @@ No, bulk deletions are permanent. Please be careful when using the bulk delete f
 
 == Changelog ==
 
+= 2.2.24 =
+* Fixed the Directorist Settings page blank spacer caused by an empty viewport-height wrapper before the rendered settings app.
+
+= 2.2.23 =
+* Extended the Directorist admin assets compatibility fix to protect the multi-directory builder edit screen script.
+
+= 2.2.22 =
+* Added an optional Directorist admin assets compatibility fix for blank Settings and broken Directory Builder screens caused by admin asset optimization or static-file blocking.
+
+= 2.2.21 =
+* Added an optional admin email notification when a Directorist Pricing Plans package is activated after payment.
+
 = 2.2.20 =
-* Added an optional Directory Builder List View custom field persistence fix for Directorist layouts.
+* Added an optional Directory Builder custom field persistence fix for Directorist All Listing Layout card views.
 
 = 2.2.18 =
 * Added an admin-only Migration Repairs tool for malformed migrated Directorist choice-field options, search-form references, and scalar card layout items.
@@ -87,6 +100,15 @@ No, bulk deletions are permanent. Please be careful when using the bulk delete f
 * Listing type manager
 
 == Upgrade Notice ==
+
+= 2.2.24 =
+Removes the empty spacer that can push the Directorist Settings app below the visible admin viewport.
+
+= 2.2.23 =
+Protects the Directorist multi-directory builder edit script from admin asset blocking.
+
+= 2.2.22 =
+Adds a scoped Directorist admin asset protection fix for Settings and Directory Builder screens.
 
 = 2.2.20 =
 Adds an optional List View custom field save fix for Directorist All Listing Layout builder persistence.

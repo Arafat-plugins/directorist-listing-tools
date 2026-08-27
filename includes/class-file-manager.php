@@ -1307,6 +1307,10 @@ class Directorist_Listing_Tools_File_Manager {
 	 * Render the File Manager admin page.
 	 */
 	public function render_page() {
+		if ( ! $this->can_access_file_manager() ) {
+			wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'directorist-listing-tools' ) );
+		}
+
 		$root               = $this->get_root_path();
 		$nonce              = wp_create_nonce( self::NONCE_ACTION );
 		$root_locations     = $this->get_root_locations();

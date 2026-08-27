@@ -4,7 +4,7 @@ Tags: directorist, listings, bulk, management, admin
 Requires at least: 5.0
 Tested up to: 6.4
 Requires PHP: 7.4
-Stable tag: 2.2.25
+Stable tag: 2.2.26
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,7 +46,7 @@ Yes, this plugin requires Directorist to be installed and activated. The plugin 
 
 = What permissions are required? =
 
-Only users with `manage_options` capability (typically administrators) can access these tools.
+Administrators can access all tools. Non-administrator roles can access standard Listing Tools pages when granted `dlt_manage_listing_tools` from the User Roles tab. File Manager and Trash remain administrator-only.
 
 = Can I undo bulk deletions? =
 
@@ -59,6 +59,10 @@ No, bulk deletions are permanent. Please be careful when using the bulk delete f
 3. Listing Type Manager
 
 == Changelog ==
+
+= 2.2.26 =
+* Fixed Listing Tools admin page registration so roles granted `dlt_manage_listing_tools` can open the standard tools pages.
+* Kept File Manager and File Trash administrator-only while hiding those tabs from non-administrator role managers.
 
 = 2.2.25 =
 * Added the core WordPress `read` capability to the User Roles repair tools so subscriber listing preview/submission issues can be fixed from wp-admin.

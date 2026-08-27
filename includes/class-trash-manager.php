@@ -130,7 +130,7 @@ class Directorist_Listing_Tools_Trash_Manager {
 	 * @return void
 	 */
 	private function check_auth() {
-		if ( ! dlt_current_user_can() ) {
+		if ( ! dlt_current_user_can_listing_tools_page( 'directorist-listing-tools-trash' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'directorist-listing-tools' ) ), 403 );
 		}
 		if ( empty( $_REQUEST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['nonce'] ) ), self::NONCE_ACTION ) ) {
@@ -265,7 +265,7 @@ class Directorist_Listing_Tools_Trash_Manager {
 	 * Admin page output.
 	 */
 	public function render_page() {
-		if ( ! dlt_current_user_can() ) {
+		if ( ! dlt_current_user_can_listing_tools_page( 'directorist-listing-tools-trash' ) ) {
 			wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'directorist-listing-tools' ) );
 		}
 

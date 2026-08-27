@@ -27,6 +27,46 @@ function dlt_current_user_can() {
 }
 
 /**
+ * Get Listing Tools pages that must stay administrator-only.
+ *
+ * @return string[]
+ */
+function dlt_get_listing_tools_admin_only_pages() {
+	return array(
+		'directorist-listing-tools-file-manager',
+		'directorist-listing-tools-trash',
+	);
+}
+
+/**
+ * Get the WordPress capability required for a Listing Tools admin page.
+ *
+ * @param string $page_slug Admin page slug.
+ * @return string
+ */
+function dlt_get_listing_tools_page_capability( $page_slug = '' ) {
+	if ( in_array( $page_slug, dlt_get_listing_tools_admin_only_pages(), true ) ) {
+		return 'manage_options';
+	}
+
+	return 'dlt_manage_listing_tools';
+}
+
+/**
+ * Check whether the current user can access a Listing Tools admin page.
+ *
+ * @param string $page_slug Admin page slug.
+ * @return bool
+ */
+function dlt_current_user_can_listing_tools_page( $page_slug = '' ) {
+	if ( current_user_can( 'manage_options' ) ) {
+		return true;
+	}
+
+	return current_user_can( dlt_get_listing_tools_page_capability( $page_slug ) );
+}
+
+/**
  * Get the capabilities that Listing Tools can manage per role.
  *
  * The keys map to actual WP capabilities that will be added to roles.
@@ -44,8 +84,8 @@ function dlt_get_role_capabilities_schema() {
 			'description' => __( 'Allow this role to upload images and files when creating or editing listings on the front end.', 'directorist-listing-tools' ),
 		),
 		'dlt_manage_listing_tools' => array(
-			'label'       => __( 'Can access Listing Tools admin pages', 'directorist-listing-tools' ),
-			'description' => __( 'Allow this role to access the Directorist Listing Tools pages in the WordPress admin (bulk tools, display settings, etc.).', 'directorist-listing-tools' ),
+			'label'       => __( 'Can access standard Listing Tools pages', 'directorist-listing-tools' ),
+			'description' => __( 'Allow this role to access non-filesystem Directorist Listing Tools pages in the WordPress admin. File Manager and Trash remain administrator-only.', 'directorist-listing-tools' ),
 		),
 	);
 }
@@ -275,6 +315,10 @@ function dlt_render_main_settings_tabs() {
 		<div class="nav-tab-wrapper dlt-main-tab-nav">
 			<?php foreach ( $tabs as $slug => $tab ) : ?>
 				<?php
+				if ( ! dlt_current_user_can_listing_tools_page( $slug ) ) {
+					continue;
+				}
+
 				$url       = add_query_arg( array( 'page' => $slug ), $parent_url );
 				$is_active = ( $slug === $current_page );
 				?>

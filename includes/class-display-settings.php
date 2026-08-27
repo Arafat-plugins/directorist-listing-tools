@@ -1337,7 +1337,7 @@ class Directorist_Listing_Tools_Display_Settings {
 			<?php /* ── User Roles Tab Panel ────────────────────────────────── */ ?>
 			<div class="dlt-ds-tab-panel" id="dlt-tab-user_roles" style="display:none;">
 				<p class="dlt-ds-panel-intro">
-					<?php esc_html_e( 'Grant or repair selected WordPress role capabilities used by Directorist listing flows. Administrators always have full access and cannot be restricted here. Existing capabilities are not removed for safety.', 'directorist-listing-tools' ); ?>
+					<?php esc_html_e( 'Grant or repair selected WordPress role capabilities used by Directorist listing flows. Administrators always have full access and cannot be restricted here. Existing capabilities are not removed for safety. File Manager and Trash remain administrator-only.', 'directorist-listing-tools' ); ?>
 				</p>
 
 				<?php if ( empty( $role_schema ) || empty( $all_roles ) ) : ?>
